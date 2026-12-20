@@ -56,7 +56,7 @@ const markdownComponents = {
   hr: () => <hr className="border-slate-200 dark:border-gray-700 my-3" />,
 };
 
-export default function AnswerCard({ answer, sourcesUsed, isStreaming, cached }) {
+export default function AnswerCard({ answer, sourcesUsed, isStreaming, cached, refused }) {
   const { toast } = useToast();
 
   const handleCopy = () => {
@@ -76,7 +76,9 @@ export default function AnswerCard({ answer, sourcesUsed, isStreaming, cached })
             </svg>
           </div>
           <div className="flex items-center gap-2">
-            <p className="text-xs font-semibold text-primary-700 dark:text-primary-300 uppercase tracking-wide">AI Answer</p>
+            <p className="text-xs font-semibold text-primary-700 dark:text-primary-300 uppercase tracking-wide">
+              {refused ? "Not found in your documents" : "AI Answer"}
+            </p>
             {cached && (
               <span
                 className="badge badge-primary bg-violet-500/15 text-violet-200 border-violet-400/30 text-[10px] px-1.5 py-0.5 gap-1 shrink-0 animate-fade-in"
