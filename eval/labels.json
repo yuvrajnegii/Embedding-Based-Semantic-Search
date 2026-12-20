@@ -1,0 +1,550 @@
+[
+  {
+    "query": "What is the Turing test?",
+    "type": "in_corpus",
+    "difficulty": "easy",
+    "must_contain": [
+      "turing test"
+    ]
+  },
+  {
+    "query": "Which chess computer defeated Garry Kasparov?",
+    "type": "in_corpus",
+    "difficulty": "easy",
+    "must_contain": [
+      "deep blue"
+    ]
+  },
+  {
+    "query": "What was the Dartmouth workshop?",
+    "type": "in_corpus",
+    "difficulty": "easy",
+    "must_contain": [
+      "dartmouth"
+    ]
+  },
+  {
+    "query": "What caused the periods of reduced AI funding known as winters?",
+    "type": "in_corpus",
+    "difficulty": "medium",
+    "must_contain": [
+      "ai winter"
+    ]
+  },
+  {
+    "query": "How are neural networks trained with backpropagation?",
+    "type": "in_corpus",
+    "difficulty": "easy",
+    "must_contain": [
+      "backpropagation"
+    ]
+  },
+  {
+    "query": "Why do language models sometimes make up false facts?",
+    "type": "in_corpus",
+    "difficulty": "medium",
+    "must_contain": [
+      "hallucination"
+    ]
+  },
+  {
+    "query": "What is the Chinese room argument?",
+    "type": "in_corpus",
+    "difficulty": "easy",
+    "must_contain": [
+      "chinese room"
+    ]
+  },
+  {
+    "query": "What is the paperclip maximizer thought experiment?",
+    "type": "in_corpus",
+    "difficulty": "easy",
+    "must_contain": [
+      "paperclip"
+    ]
+  },
+  {
+    "query": "How does algorithmic bias arise in machine learning systems?",
+    "type": "in_corpus",
+    "difficulty": "medium",
+    "must_contain": [
+      "algorithmic bias"
+    ]
+  },
+  {
+    "query": "What does the European AI Act regulate?",
+    "type": "in_corpus",
+    "difficulty": "medium",
+    "must_contain": [
+      "ai act"
+    ]
+  },
+  {
+    "query": "What did the Bletchley Declaration agree on?",
+    "type": "in_corpus",
+    "difficulty": "easy",
+    "must_contain": [
+      "bletchley"
+    ]
+  },
+  {
+    "query": "How are GPUs used in AI training?",
+    "type": "in_corpus",
+    "difficulty": "medium",
+    "must_contain": [
+      "gpu"
+    ]
+  },
+  {
+    "query": "What is an expert system?",
+    "type": "in_corpus",
+    "difficulty": "easy",
+    "must_contain": [
+      "expert system"
+    ]
+  },
+  {
+    "query": "What are deepfakes and why are they a problem?",
+    "type": "in_corpus",
+    "difficulty": "medium",
+    "must_contain": [
+      "deepfake"
+    ]
+  },
+  {
+    "query": "Which DeepMind program predicts protein structures?",
+    "type": "in_corpus",
+    "difficulty": "medium",
+    "must_contain": [
+      "alphafold"
+    ]
+  },
+  {
+    "query": "What is the perceptron?",
+    "type": "in_corpus",
+    "difficulty": "easy",
+    "must_contain": [
+      "perceptron"
+    ]
+  },
+  {
+    "query": "How does the naive Bayes classifier work?",
+    "type": "in_corpus",
+    "difficulty": "easy",
+    "must_contain": [
+      "naive bayes"
+    ]
+  },
+  {
+    "query": "Which Go-playing program beat a world champion?",
+    "type": "in_corpus",
+    "difficulty": "medium",
+    "must_contain": [
+      "alphago"
+    ]
+  },
+  {
+    "query": "How is gradient descent used to minimize a loss?",
+    "type": "in_corpus",
+    "difficulty": "medium",
+    "must_contain": [
+      "gradient descent"
+    ]
+  },
+  {
+    "query": "Will AI automate away large numbers of jobs?",
+    "type": "in_corpus",
+    "difficulty": "medium",
+    "must_contain": [
+      "technological unemployment"
+    ]
+  },
+  {
+    "query": "How does the greenhouse effect warm the planet?",
+    "type": "in_corpus",
+    "difficulty": "easy",
+    "must_contain": [
+      "greenhouse effect"
+    ]
+  },
+  {
+    "query": "What is climate sensitivity?",
+    "type": "in_corpus",
+    "difficulty": "easy",
+    "must_contain": [
+      "climate sensitivity"
+    ]
+  },
+  {
+    "query": "What are climate tipping points?",
+    "type": "in_corpus",
+    "difficulty": "easy",
+    "must_contain": [
+      "tipping point"
+    ]
+  },
+  {
+    "query": "What happens to the ocean's chemistry as it absorbs CO2?",
+    "type": "in_corpus",
+    "difficulty": "medium",
+    "must_contain": [
+      "ocean acidification"
+    ]
+  },
+  {
+    "query": "How does ice and snow reflectivity amplify warming?",
+    "type": "in_corpus",
+    "difficulty": "medium",
+    "must_contain": [
+      "albedo"
+    ]
+  },
+  {
+    "query": "What did the Kyoto Protocol set out to do?",
+    "type": "in_corpus",
+    "difficulty": "easy",
+    "must_contain": [
+      "kyoto"
+    ]
+  },
+  {
+    "query": "What is the long-term temperature goal of the Paris Agreement?",
+    "type": "in_corpus",
+    "difficulty": "easy",
+    "must_contain": [
+      "paris agreement"
+    ]
+  },
+  {
+    "query": "What role does melting permafrost play in climate change?",
+    "type": "in_corpus",
+    "difficulty": "medium",
+    "must_contain": [
+      "permafrost"
+    ]
+  },
+  {
+    "query": "How does El Niño affect global weather?",
+    "type": "in_corpus",
+    "difficulty": "easy",
+    "must_contain": [
+      "el niño"
+    ]
+  },
+  {
+    "query": "Which period of cooling in Europe preceded modern warming?",
+    "type": "in_corpus",
+    "difficulty": "medium",
+    "must_contain": [
+      "little ice age"
+    ]
+  },
+  {
+    "query": "How would a tax on carbon emissions work?",
+    "type": "in_corpus",
+    "difficulty": "medium",
+    "must_contain": [
+      "carbon tax"
+    ]
+  },
+  {
+    "query": "How does warming damage coral reefs?",
+    "type": "in_corpus",
+    "difficulty": "medium",
+    "must_contain": [
+      "coral"
+    ]
+  },
+  {
+    "query": "What is the IPCC and what does it do?",
+    "type": "in_corpus",
+    "difficulty": "easy",
+    "must_contain": [
+      "ipcc"
+    ]
+  },
+  {
+    "query": "How do aerosols influence the climate?",
+    "type": "in_corpus",
+    "difficulty": "easy",
+    "must_contain": [
+      "aerosol"
+    ]
+  },
+  {
+    "query": "What is the effect of deforestation on greenhouse gas levels?",
+    "type": "in_corpus",
+    "difficulty": "medium",
+    "must_contain": [
+      "deforestation"
+    ]
+  },
+  {
+    "query": "How is methane different from CO2 as a greenhouse gas?",
+    "type": "in_corpus",
+    "difficulty": "medium",
+    "must_contain": [
+      "methane"
+    ]
+  },
+  {
+    "query": "How are people being displaced by climate change?",
+    "type": "in_corpus",
+    "difficulty": "medium",
+    "must_contain": [
+      "migration"
+    ]
+  },
+  {
+    "query": "Can solar radiation management cool the planet?",
+    "type": "in_corpus",
+    "difficulty": "medium",
+    "must_contain": [
+      "solar radiation"
+    ]
+  },
+  {
+    "query": "What is a qubit?",
+    "type": "in_corpus",
+    "difficulty": "easy",
+    "must_contain": [
+      "qubit"
+    ]
+  },
+  {
+    "query": "What does superposition mean for a quantum bit?",
+    "type": "in_corpus",
+    "difficulty": "easy",
+    "must_contain": [
+      "superposition"
+    ]
+  },
+  {
+    "query": "Which algorithm can factor large integers efficiently on a quantum computer?",
+    "type": "in_corpus",
+    "difficulty": "medium",
+    "must_contain": [
+      "shor"
+    ]
+  },
+  {
+    "query": "What speedup does Grover's algorithm give for searching?",
+    "type": "in_corpus",
+    "difficulty": "easy",
+    "must_contain": [
+      "grover"
+    ]
+  },
+  {
+    "query": "What is quantum entanglement?",
+    "type": "in_corpus",
+    "difficulty": "easy",
+    "must_contain": [
+      "entangle"
+    ]
+  },
+  {
+    "query": "What does quantum supremacy mean?",
+    "type": "in_corpus",
+    "difficulty": "easy",
+    "must_contain": [
+      "quantum supremacy"
+    ]
+  },
+  {
+    "query": "Why does decoherence make quantum computers hard to build?",
+    "type": "in_corpus",
+    "difficulty": "medium",
+    "must_contain": [
+      "decoherence"
+    ]
+  },
+  {
+    "query": "How does quantum error correction protect information?",
+    "type": "in_corpus",
+    "difficulty": "medium",
+    "must_contain": [
+      "error correction"
+    ]
+  },
+  {
+    "query": "How do superconducting circuits implement qubits?",
+    "type": "in_corpus",
+    "difficulty": "medium",
+    "must_contain": [
+      "superconducting"
+    ]
+  },
+  {
+    "query": "How do trapped ions store quantum information?",
+    "type": "in_corpus",
+    "difficulty": "medium",
+    "must_contain": [
+      "trapped ion"
+    ]
+  },
+  {
+    "query": "What is quantum annealing?",
+    "type": "in_corpus",
+    "difficulty": "easy",
+    "must_contain": [
+      "annealing"
+    ]
+  },
+  {
+    "query": "What is the BQP complexity class?",
+    "type": "in_corpus",
+    "difficulty": "easy",
+    "must_contain": [
+      "bqp"
+    ]
+  },
+  {
+    "query": "What did Richard Feynman propose about simulating physics?",
+    "type": "in_corpus",
+    "difficulty": "medium",
+    "must_contain": [
+      "feynman"
+    ]
+  },
+  {
+    "query": "What are the DiVincenzo criteria?",
+    "type": "in_corpus",
+    "difficulty": "easy",
+    "must_contain": [
+      "divincenzo"
+    ]
+  },
+  {
+    "query": "What is post-quantum cryptography?",
+    "type": "in_corpus",
+    "difficulty": "easy",
+    "must_contain": [
+      "post-quantum"
+    ]
+  },
+  {
+    "query": "What are anyons used for in topological quantum computing?",
+    "type": "in_corpus",
+    "difficulty": "medium",
+    "must_contain": [
+      "anyon"
+    ]
+  },
+  {
+    "query": "How is quantum key distribution used for secure communication?",
+    "type": "in_corpus",
+    "difficulty": "medium",
+    "must_contain": [
+      "quantum key distribution"
+    ]
+  },
+  {
+    "query": "How do photonic quantum computers work?",
+    "type": "in_corpus",
+    "difficulty": "medium",
+    "must_contain": [
+      "photonic"
+    ]
+  },
+  {
+    "query": "What are neutral atom quantum computers?",
+    "type": "in_corpus",
+    "difficulty": "easy",
+    "must_contain": [
+      "neutral atom"
+    ]
+  },
+  {
+    "query": "How could quantum computing help machine learning?",
+    "type": "in_corpus",
+    "difficulty": "hard",
+    "must_contain": [
+      "machine learning"
+    ]
+  },
+  {
+    "query": "How could future quantum computers break today's encryption?",
+    "type": "in_corpus",
+    "difficulty": "hard",
+    "must_contain": [
+      "cryptograph"
+    ]
+  },
+  {
+    "query": "Which fossil fuel emissions drive warming the most?",
+    "type": "in_corpus",
+    "difficulty": "hard",
+    "must_contain": [
+      "fossil fuel"
+    ]
+  },
+  {
+    "query": "How much electricity do AI data centres use?",
+    "type": "in_corpus",
+    "difficulty": "hard",
+    "must_contain": [
+      "electricity"
+    ]
+  },
+  {
+    "query": "Who won the 2018 FIFA World Cup?",
+    "type": "out_of_corpus",
+    "difficulty": "ooc",
+    "must_contain": []
+  },
+  {
+    "query": "How do I bake sourdough bread at home?",
+    "type": "out_of_corpus",
+    "difficulty": "ooc",
+    "must_contain": []
+  },
+  {
+    "query": "What is the capital of Australia?",
+    "type": "out_of_corpus",
+    "difficulty": "ooc",
+    "must_contain": []
+  },
+  {
+    "query": "Explain how mRNA vaccines work.",
+    "type": "out_of_corpus",
+    "difficulty": "ooc",
+    "must_contain": []
+  },
+  {
+    "query": "What is the plot of Hamlet?",
+    "type": "out_of_corpus",
+    "difficulty": "ooc",
+    "must_contain": []
+  },
+  {
+    "query": "How do I change a flat tire?",
+    "type": "out_of_corpus",
+    "difficulty": "ooc",
+    "must_contain": []
+  },
+  {
+    "query": "What are the rules of cricket?",
+    "type": "out_of_corpus",
+    "difficulty": "ooc",
+    "must_contain": []
+  },
+  {
+    "query": "Who is the CEO of Tesla?",
+    "type": "out_of_corpus",
+    "difficulty": "ooc",
+    "must_contain": []
+  },
+  {
+    "query": "What is the boiling point of mercury?",
+    "type": "out_of_corpus",
+    "difficulty": "ooc",
+    "must_contain": []
+  },
+  {
+    "query": "Recommend a good pasta recipe.",
+    "type": "out_of_corpus",
+    "difficulty": "ooc",
+    "must_contain": []
+  }
+]

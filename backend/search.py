@@ -6,6 +6,8 @@
 # ======================================================================
 
 import os
+import re
+import math
 import logging
 from typing import List, Dict, Optional
 from fastembed import TextEmbedding
@@ -52,7 +54,7 @@ def embed_query(query: str) -> List[float]:
     return [v.tolist() for v in model.embed([query])][0]
 
 
-def search(
+def dense_search(
     query: str,
     top_k: int = 5,
     score_threshold: float = 0.0,
@@ -107,6 +109,153 @@ def search(
     return hits
 
 
+# ---------------------------------------------------------------------------
+# Hybrid retrieval (dense + BM25 -> RRF) and cross-encoder reranking
+# ---------------------------------------------------------------------------
+
+_reranker = None
+_bm25 = None            # rank_bm25.BM25Okapi over every chunk
+_bm25_rows: List[Dict] = []   # row i here == document i in _bm25
+_bm25_count = -1        # collection.count() when the index was built
+
+_TOKEN_RE = re.compile(r"\w+")
+
+
+def _tokenize(text: str) -> List[str]:
+    return _TOKEN_RE.findall(text.lower())
+
+
+def invalidate_index() -> None:
+    """Call after the corpus changes (ingest / delete) so BM25 is rebuilt."""
+    global _bm25, _bm25_rows, _bm25_count
+    _bm25, _bm25_rows, _bm25_count = None, [], -1
+
+
+def _get_bm25():
+    """Build the BM25 index lazily; rebuild if the collection size changed."""
+    global _bm25, _bm25_rows, _bm25_count
+    collection = _get_collection()
+    count = collection.count()
+    if _bm25 is not None and count == _bm25_count:
+        return _bm25, _bm25_rows
+    if count == 0:
+        return None, []
+
+    from rank_bm25 import BM25Okapi
+
+    data = collection.get(include=["documents", "metadatas"])
+    rows = []
+    for id_, text, meta in zip(data["ids"], data["documents"], data["metadatas"]):
+        rows.append({
+            "chunk_id": id_,
+            "text": text,
+            "filename": meta.get("filename"),
+            "doc_id": meta.get("doc_id"),
+            "source": meta.get("source"),
+            "chunk_index": meta.get("chunk_index"),
+        })
+    _bm25 = BM25Okapi([_tokenize(r["text"]) for r in rows])
+    _bm25_rows, _bm25_count = rows, count
+    logger.info("Built BM25 index over %d chunks", count)
+    return _bm25, _bm25_rows
+
+
+def _get_reranker():
+    global _reranker
+    if _reranker is None:
+        from fastembed.rerank.cross_encoder import TextCrossEncoder
+        logger.info("Loading reranker: %s", config.RERANKER_MODEL)
+        _reranker = TextCrossEncoder(model_name=config.RERANKER_MODEL)
+    return _reranker
+
+
+def _sigmoid(x: float) -> float:
+    return 1.0 / (1.0 + math.exp(-x))
+
+
+def bm25_search(query: str, n: int) -> List[Dict]:
+    """Top-n chunks by BM25. Score is the raw BM25 score (not comparable to cosine)."""
+    index, rows = _get_bm25()
+    if index is None:
+        return []
+    scores = index.get_scores(_tokenize(query))
+    order = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)[:n]
+    # A BM25 score of 0 means no query term matched at all; drop those.
+    return [dict(rows[i], score=float(scores[i])) for i in order if scores[i] > 0]
+
+
+def rrf_merge(ranked_lists: List[List[Dict]], k: int = 60) -> List[Dict]:
+    """
+    Reciprocal Rank Fusion. Each chunk scores sum(1 / (k + rank)) over the lists
+    it appears in (rank starts at 1). Chunks ranked well by both retrievers win.
+    """
+    fused: Dict[str, Dict] = {}
+    for results in ranked_lists:
+        for rank, hit in enumerate(results, start=1):
+            entry = fused.setdefault(hit["chunk_id"], dict(hit, rrf=0.0))
+            entry["rrf"] += 1.0 / (k + rank)
+    return sorted(fused.values(), key=lambda h: h["rrf"], reverse=True)
+
+
+def rerank(query: str, pool: List[Dict]) -> List[Dict]:
+    """
+    Rescore the pool with a cross-encoder. The raw logit is squashed with a
+    sigmoid so it lands in [0, 1], which keeps the UI relevance slider meaningful.
+    """
+    if not pool:
+        return []
+    raw = list(_get_reranker().rerank(query, [h["text"] for h in pool]))
+    out = [dict(h, score=round(_sigmoid(float(r)), 4)) for h, r in zip(pool, raw)]
+    out.sort(key=lambda h: h["score"], reverse=True)
+    return out
+
+
+def hybrid_search(
+    query: str,
+    top_k: int = 5,
+    score_threshold: float = 0.0,
+    query_embedding: Optional[List[float]] = None,
+    use_rerank: Optional[bool] = None,
+) -> List[Dict]:
+    """dense top-N + BM25 top-N -> RRF -> (cross-encoder rerank) -> top_k."""
+    if not query or not query.strip():
+        return []
+    use_rerank = config.RERANK_ENABLED if use_rerank is None else use_rerank
+    n = config.RETRIEVE_CANDIDATES
+
+    dense = dense_search(query, top_k=n, query_embedding=query_embedding)
+    sparse = bm25_search(query, n)
+    pool = rrf_merge([dense, sparse], k=config.RRF_K)[: config.RERANK_POOL]
+
+    ranked = None
+    if use_rerank:
+        try:
+            ranked = rerank(query, pool)
+        except Exception as e:  # a reranker problem must never take search down
+            logger.warning("Reranker failed (%s); falling back to RRF scores", e)
+    if ranked is None:
+        # Normalise RRF to [0, 1]: the best possible score is rank 1 in both lists.
+        best = 2.0 / (config.RRF_K + 1)
+        ranked = [dict(h, score=round(h["rrf"] / best, 4)) for h in pool]
+
+    ranked = [h for h in ranked if h["score"] >= score_threshold][:top_k]
+    for h in ranked:
+        h.pop("rrf", None)
+    return ranked
+
+
+def search(
+    query: str,
+    top_k: int = 5,
+    score_threshold: float = 0.0,
+    query_embedding: Optional[List[float]] = None,
+) -> List[Dict]:
+    """Single entry point used by /search and /ask. Strategy is set in config."""
+    if config.HYBRID_ENABLED:
+        return hybrid_search(query, top_k, score_threshold, query_embedding)
+    return dense_search(query, top_k, score_threshold, query_embedding)
+
+
 def list_topics() -> List[str]:
     """
     Return the distinct list of filenames currently stored in ChromaDB,
@@ -146,6 +295,7 @@ def delete_topic(topic_display_name: str) -> Dict:
         return {"success": False, "error": f"No chunks found for topic '{topic_display_name}'."}
 
     collection.delete(ids=ids_to_delete)
+    invalidate_index()
 
     return {"success": True, "topic": topic_display_name, "chunks_removed": len(ids_to_delete)}
 

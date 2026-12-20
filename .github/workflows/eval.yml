@@ -1,0 +1,15 @@
+name: retrieval-eval
+on: [push, pull_request]
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      # Fails the build if retrieval quality regresses. Start with these thresholds,
+      # then tighten them to just below your first real numbers.
+      - run: python eval_retrieval.py --k 5 --min-hit 0.95 --min-mrr 0.92

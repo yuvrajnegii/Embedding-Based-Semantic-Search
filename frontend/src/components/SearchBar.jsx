@@ -1,6 +1,8 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 
-export default function SearchBar({ onSearch, isLoading, prefillQuery, threshold, onThresholdChange }) {
+const TOP_K_OPTIONS = [3, 5, 10];
+
+export default function SearchBar({ onSearch, isLoading, prefillQuery, topK, onTopKChange }) {
   const [query, setQuery] = useState("");
   const textareaRef = useRef(null);
   const [isFocused, setIsFocused] = useState(false);
@@ -36,8 +38,8 @@ export default function SearchBar({ onSearch, isLoading, prefillQuery, threshold
   const handleSubmit = useCallback((e) => {
     e.preventDefault();
     if (!query.trim()) return;
-    onSearch({ query, scoreThreshold: threshold });
-  }, [query, threshold, onSearch]);
+    onSearch({ query, topK });
+  }, [query, topK, onSearch]);
 
   const handleKeyDown = useCallback((e) => {
     // Enter submits, Shift+Enter inserts a newline
@@ -73,7 +75,7 @@ export default function SearchBar({ onSearch, isLoading, prefillQuery, threshold
             }
             ${isLoading ? "bg-slate-50 dark:bg-gray-800/50" : ""}
           `}
-          aria-describedby="threshold-help"
+          aria-describedby="topk-help"
         />
         <button
           type="submit"
@@ -99,41 +101,28 @@ export default function SearchBar({ onSearch, isLoading, prefillQuery, threshold
         </button>
       </div>
 
-      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3" id="threshold-help">
-        <div className="flex items-center gap-2 flex-1 min-w-0">
-          <input
-            type="range"
-            min={0}
-            max={100}
-            step={1}
-            value={threshold}
-            onChange={(e) => onThresholdChange?.(Number(e.target.value))}
-            style={{
-              background: `linear-gradient(to right, #ffffff ${threshold}%, #2a2d2e ${threshold}%)`,
-            }}
-            className={`
-              flex-1 h-1.5 rounded appearance-none
-              [&::-webkit-slider-thumb]:appearance-none
-              [&::-webkit-slider-thumb]:w-4
-              [&::-webkit-slider-thumb]:h-4
-              [&::-webkit-slider-thumb]:rounded-full
-              [&::-webkit-slider-thumb]:bg-white
-              [&::-webkit-slider-thumb]:border-2
-              [&::-webkit-slider-thumb]:border-[#0d0d0d]
-              [&::-webkit-slider-thumb]:shadow-[0_0_0_1px_#3a3d3e]
-              [&::-moz-range-thumb]:w-4
-              [&::-moz-range-thumb]:h-4
-              [&::-moz-range-thumb]:rounded-full
-              [&::-moz-range-thumb]:bg-white
-              [&::-moz-range-thumb]:border-2
-              [&::-moz-range-thumb]:border-[#0d0d0d]
-              [&::-moz-range-thumb]:shadow-[0_0_0_1px_#3a3d3e]
-            `}
-            aria-label="Score threshold"
-          />
-          <span className="text-xs font-mono font-medium text-slate-700 dark:text-slate-300 min-w-[2.5rem] text-right">
-            {threshold}%
-          </span>
+      <div className="flex items-center gap-3" id="topk-help">
+        <span className="text-xs text-slate-500 dark:text-slate-400">Results</span>
+        <div
+          className="flex gap-1 bg-white dark:bg-gray-800 rounded-md p-1 border border-slate-200 dark:border-gray-700"
+          role="group"
+          aria-label="Number of results"
+        >
+          {TOP_K_OPTIONS.map((n) => (
+            <button
+              key={n}
+              type="button"
+              onClick={() => onTopKChange?.(n)}
+              aria-pressed={topK === n}
+              className={`text-xs font-mono px-3 py-1 rounded-md transition-all duration-150 ${
+                topK === n
+                  ? "bg-white text-black"
+                  : "text-slate-400 hover:text-white hover:bg-white/5"
+              }`}
+            >
+              {n}
+            </button>
+          ))}
         </div>
       </div>
 

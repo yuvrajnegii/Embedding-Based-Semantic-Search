@@ -1,4 +1,4 @@
-﻿from typing import List, Dict
+from typing import List, Dict
 
 BATCH_SIZE = 16  # smaller batches keep peak memory low on small servers
 
@@ -10,7 +10,7 @@ def embed_and_store(chunks: List[Dict]) -> None:
     Safe to re-run: existing chunk_ids are overwritten.
     """
     # Imported here to avoid a circular import at startup
-    from backend.search import _get_model, _get_collection
+    from backend.search import _get_model, _get_collection, invalidate_index
 
     model = _get_model()
     collection = _get_collection()
@@ -46,4 +46,5 @@ def embed_and_store(chunks: List[Dict]) -> None:
         done = min(batch_start + BATCH_SIZE, total)
         print(f"  Stored {done}/{total} chunks")
 
+    invalidate_index()  # BM25 must be rebuilt to include the new chunks
     print(f"Done. Collection now has {collection.count()} entries.")

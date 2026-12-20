@@ -1,0 +1,17 @@
+[
+  {
+    "query": "What is reinforcement learning?",
+    "type": "in_corpus",
+    "must_contain": ["reinforcement learning"]
+  },
+  {
+    "query": "How do qubits differ from classical bits?",
+    "type": "in_corpus",
+    "must_contain": ["superposition"]
+  },
+  {
+    "query": "Who won the 2018 FIFA World Cup?",
+    "type": "out_of_corpus",
+    "must_contain": []
+  }
+]

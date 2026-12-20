@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import SearchBar from "./components/SearchBar";
 import ResultCard from "./components/ResultCard";
@@ -17,14 +17,12 @@ export default function App() {
   const [results, setResults] = useState([]);
   const [answer, setAnswer] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [isReRanking, setIsReRanking] = useState(false);
   const [error, setError] = useState(null);
   const [meta, setMeta] = useState(null);
   const [topicsRefreshKey, setTopicsRefreshKey] = useState(0);
   const [prefillQuery, setPrefillQuery] = useState("");
-  const [threshold, setThreshold] = useState(0); // percentage 0-100
+  const [topK, setTopK] = useState(5);
   const [lastQuery, setLastQuery] = useState("");
-  const reRankTimer = useRef(null);
 
   function handleReset() {
     setResults([]);
@@ -34,49 +32,26 @@ export default function App() {
     setLastQuery("");
   }
 
-  // Live re-run of the last search with a new threshold (search mode only).
-  async function reRank(query, scoreThreshold) {
-    if (!query.trim() || mode !== "search") return;
-    setIsReRanking(true);
-    setError(null);
-    try {
-      const data = await searchDocuments({ query, topK: 10, scoreThreshold });
-      setResults(data.results);
-      setMeta({ count: data.count, tookMs: data.took_ms, query: data.query });
-    } catch (err) {
-      setError(err.message);
-      toast(err.message, "error");
-    } finally {
-      setIsReRanking(false);
+  // Changing the result count re-runs the last query (search mode only; Ask re-runs on submit).
+  function handleTopKChange(n) {
+    setTopK(n);
+    if (lastQuery.trim() && mode === "search") {
+      handleSearch({ query: lastQuery, topK: n });
     }
   }
 
-  // Debounced threshold change → live re-rank as the user drags.
-  function handleThresholdChange(newThreshold) {
-    setThreshold(newThreshold);
-    if (!lastQuery.trim() || mode !== "search") return;
-    clearTimeout(reRankTimer.current);
-    reRankTimer.current = setTimeout(() => {
-      reRank(lastQuery, newThreshold);
-    }, 250);
-  }
-
-  useEffect(() => {
-    return () => clearTimeout(reRankTimer.current);
-  }, []);
-
-  async function handleSearch({ query, scoreThreshold }) {
+  async function handleSearch({ query, topK: k = topK }) {
     setIsLoading(true);
     setError(null);
     setAnswer(null);
 
     try {
       if (mode === "ask") {
-        setAnswer({ text: "", model: "openai/gpt-oss-20b", sourcesUsed: [], cached: false });
+        setAnswer({ text: "", model: "openai/gpt-oss-20b", sourcesUsed: [], cached: false, refused: false });
         const startTime = performance.now();
 
         await streamAsk(
-          { query, topK: 5, scoreThreshold },
+          { query, topK: k },
           {
             onMetadata: (meta) => {
               setResults(meta.retrieved_chunks);
@@ -84,11 +59,13 @@ export default function App() {
                 ...prev,
                 sourcesUsed: meta.sources_used,
                 cached: Boolean(meta.cached),
+                refused: Boolean(meta.refused),
               }));
               setMeta({
                 count: meta.retrieved_chunks.length,
                 tookMs: 0,
                 query,
+                rewritten: meta.rewritten_query || null,
               });
             },
             onToken: (text) => {
@@ -106,7 +83,7 @@ export default function App() {
         );
         setLastQuery(query);
       } else {
-        const data = await searchDocuments({ query, topK: 10, scoreThreshold });
+        const data = await searchDocuments({ query, topK: k });
         setResults(data.results);
         setMeta({ count: data.count, tookMs: data.took_ms, query: data.query });
         setLastQuery(query);
@@ -194,8 +171,8 @@ export default function App() {
               onSearch={handleSearch}
               isLoading={isLoading}
               prefillQuery={prefillQuery}
-              threshold={threshold}
-              onThresholdChange={handleThresholdChange}
+              topK={topK}
+              onTopKChange={handleTopKChange}
             />
           </div>
 
@@ -233,21 +210,8 @@ export default function App() {
                   : `${meta.count} result${meta.count !== 1 ? "s" : ""}`}
               </span>
               <span>· {meta.tookMs}ms</span>
-              {mode === "search" && (
-                <>
-                  <span>· threshold {threshold}%</span>
-                  {isReRanking && (
-                    <span className="inline-flex items-center gap-1 text-primary-600 dark:text-primary-400">
-                      <svg className="animate-spin h-3 w-3" viewBox="0 0 24 24" aria-hidden="true">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" fill="none" />
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                      </svg>
-                      re-ranking…
-                    </span>
-                  )}
-                </>
-              )}
               <span>Query: "{meta.query}"</span>
+              {meta.rewritten && <span>· searched as: "{meta.rewritten}"</span>}
             </div>
           )}
 
@@ -256,29 +220,23 @@ export default function App() {
               answer={answer.text}
               sourcesUsed={answer.sourcesUsed}
               cached={answer.cached}
+              refused={answer.refused}
               isStreaming={isLoading && mode === "ask"}
             />
           )}
 
-          {!isLoading && !error && results.length === 0 && meta && (
+          {!isLoading && !error && results.length === 0 && meta && !(mode === "ask" && answer?.refused) && (
             <div className="text-center text-sm text-slate-500 dark:text-slate-400 py-12 animate-fade-in">
               <svg className="w-12 h-12 mx-auto text-slate-300 dark:text-slate-600 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
               {mode === "search" ? (
                 <>
-                  <p>No results above a score of {threshold}%.</p>
-                  <p className="text-xs mt-1">
-                    Slide the threshold lower to surface more results.
-                  </p>
+                  <p>No matching passages found.</p>
+                  <p className="text-xs mt-1">Try different keywords or add a document that covers this.</p>
                 </>
               ) : (
-                <>
-                  <p>No results above the current score threshold.</p>
-                  <p className="text-xs mt-1">
-                    Try lowering the threshold or using different keywords.
-                  </p>
-                </>
+                <p className="text-xs">No source passages were used for this question.</p>
               )}
             </div>
           )}

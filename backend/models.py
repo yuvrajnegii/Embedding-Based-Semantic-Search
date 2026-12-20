@@ -46,6 +46,8 @@ class AskResponse(BaseModel):
     took_ms: float
     cached: bool = False
     cache_similarity: Optional[float] = None
+    refused: bool = False                      # True when the answer gate blocked the LLM call
+    rewritten_query: Optional[str] = None      # what actually hit the index, if rewriting changed it
 
 
 class IngestTextRequest(BaseModel):
@@ -86,3 +88,13 @@ class CacheStatsResponse(BaseModel):
     misses: int
     hit_rate: float
     threshold: float
+
+
+class FeedbackRequest(BaseModel):
+    query: str = Field(..., min_length=1)
+    helpful: bool
+    comment: Optional[str] = Field(None, max_length=1000)
+
+
+class FeedbackResponse(BaseModel):
+    success: bool
